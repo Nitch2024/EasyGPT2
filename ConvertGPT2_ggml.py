@@ -19,8 +19,11 @@ os.makedirs(outFolder, exist_ok=True)
 #1. Download the Hugging Face files, the model is 548MB so it is kept to skip the download next time
 def Download( file_name, local_name ):
     if not os.path.exists(local_name):
-        print(f"Downloading {file_name}")
-        urllib.request.urlretrieve(url + file_name, local_name)
+        def Progress( blocks, block_size, total_size ): # called by urlretrieve after each block received
+            print(f"Downloading {file_name} {min(100, blocks * block_size * 100 // total_size)}%", end="\r")
+        urllib.request.urlretrieve(url + file_name, local_name + ".part", Progress) # named .part until complete, so an interrupted download is not taken for a cached file
+        os.replace(local_name + ".part", local_name)
+        print()
 
 Download("model.safetensors", "gpt2.safetensors")
 Download("config.json", os.path.join(outFolder, "config.json"))
