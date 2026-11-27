@@ -12,8 +12,11 @@ If you have any question, need any help or have any suggestion to improve this t
 
 #### Setup
 
-1. Download easygpt2.py and the [gpt2-small 124M converted tensors](https://drive.google.com/file/d/1p9Y4fKHC0rtZ-ycC99pnssPnqrAI6Cvo/view?usp=drive_link)
-2. Create a folder called data next to easygpt2.py and decompress all the files from data.7z into it
+1. Download easygpt2.py and GetWeightsGPT2.py
+2. Run GetWeightsGPT2.py once, it downloads [gpt2-small 124M](https://huggingface.co/openai-community/gpt2) from Hugging Face and converts it into a folder called data next to easygpt2.py
+```
+python GetWeightsGPT2.py
+```
    
 #### Usage in command line
 ```
@@ -27,6 +30,23 @@ Tokens: [36235, 39141, 18765, 1143, 326, 9061, 561, 530, 1110, 1716]
 Loading tensors
 Generated tokens: [36235, 39141, 18765, 1143, 326, 9061, 561, 530, 1110, 1716, 262, 749, 3665, 8217, 319, 262, 5440, 13]
 Output: Alan Turing theorized that computers would one day become the most powerful machines on the planet.
+```
+
+#### Faster versions
+
+Both follow the same steps as easygpt2.py, only the way the computation runs changes.
+
+* EasyGPT2-numba.py: the Python code where the loops are compiled to machine code by [numba](https://numba.pydata.org) the first time they run. It uses the same data folder.
+```
+pip install numba
+python EasyGPT2-numba.py "Alan Turing theorized that computers would one day become"
+```
+* EasyGPT2_ggml.cpp: a C++ version using the [ggml](https://github.com/ggml-org/ggml) tensor library, which CMake downloads automatically. It needs CMake and a C++17 compiler. ConvertGPT2_ggml.py creates its own data_ggml folder, with the weight matrices transposed the way ggml expects them.
+```
+python ConvertGPT2_ggml.py
+cmake -B build
+cmake --build build --config Release
+build\Release\EasyGPT2_ggml.exe "Alan Turing theorized that computers would one day become"
 ```
 
 #### Overview
